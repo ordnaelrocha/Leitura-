@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buffers Pro+</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #10b981;
+      --primary-light: #f0fdf4;
+      --destructive: #ef4444;
+      --background: #ffffff;
+      --foreground: #333333;
+      --card: #fafafa;
+      --border: #e5e7eb;
+      --muted: #f3f4f6;
+      --muted-foreground: #6b7280;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      line-height: 1.5;
+    }
+
+    code, pre {
+      font-family: 'IBM Plex Mono', 'Courier New', monospace;
+      letter-spacing: 0.05em;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 1.5rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        padding: 0 2rem;
+      }
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      background-color: var(--card);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    header .container {
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .header-icon {
+      padding: 0.5rem;
+      background-color: rgba(16, 185, 129, 0.1);
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-icon svg {
+      width: 24px;
+      height: 24px;
+      color: var(--primary);
+    }
+
+    .header-text h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--foreground);
+      margin-bottom: 0.25rem;
+    }
+
+    .header-text p {
+      font-size: 0.875rem;
+      color: var(--muted-foreground);
+    }
+
+    .add-buffer-section {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    input {
+      flex: 1;
+      padding: 0.625rem;
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      font-family: inherit;
+      transition: all 150ms ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    button {
+      padding: 0.625rem 1rem;
+      border: none;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 150ms ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #059669;
+    }
+
+    .btn-secondary {
+      background-color: var(--muted);
+      color: var(--foreground);
+    }
+
+    .btn-secondary:hover {
+      background-color: #e5e7eb;
+    }
+
+    .btn-danger {
+      background-color: #fecaca;
+      color: var(--destructive);
+    }
+
+    .btn-danger:hover {
+      background-color: #fca5a5;
+    }
+
+    .btn-success {
+      background-color: #dcfce7;
+      color: var(--primary);
+    }
+
+    .btn-success:hover {
+      background-color: #bbf7d0;
+    }
+
+    .btn-sm {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+    }
+
+    /* Main Content */
+    main {
+      padding: 2rem 0;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 1rem;
+      text-align: center;
+    }
+
+    .empty-icon {
+      padding: 1rem;
+      background-color: var(--muted);
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .empty-icon svg {
+      width: 32px;
+      height: 32px;
+      color: var(--muted-foreground);
+    }
+
+    .empty-state h2 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+      color: var(--muted-foreground);
+      max-width: 28rem;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    @media (min-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Buffer Card */
+    .buffer-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 200ms ease;
+    }
+
+    .buffer-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .buffer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .buffer-header h2 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .buffer-header button {
+      padding: 0.5rem;
+      background-color: transparent;
+      color: var(--muted-foreground);
+      border-radius: 0.375rem;
+      transition: all 150ms ease;
+    }
+
+    .buffer-header button:hover {
+      color: var(--destructive);
+      background-color: #fef2f2;
+    }
+
+    .buffer-header button svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Items List */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .empty-items {
+      font-size: 0.875rem;
+      color: var(--muted-foreground);
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      border-radius: 0.375rem;
+      background-color: var(--muted);
+      border: 1px solid var(--border);
+      transition: all 150ms ease;
+    }
+
+    .item:hover {
+      background-color: #f9fafb;
+    }
+
+    .item.highlighted {
+      background-color: #fef3c7;
+      border-color: #fcd34d;
+    }
+
+    .item-code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--foreground);
+      flex: 1;
+    }
+
+    .item.highlighted .item-code {
+      color: #92400e;
+    }
+
+    .item-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .item-controls button {
+      padding: 0.375rem;
+      font-size: 0.75rem;
+      border-radius: 0.375rem;
+      transition: all 150ms ease;
+    }
+
+    .item-quantity {
+      width: 2.5rem;
+      text-align: center;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    /* Add Item Section */
+    .add-item-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 1rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .add-item-inputs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .add-item-inputs input {
+      flex: 1;
+    }
+
+    .add-item-inputs input[type="number"] {
+      width: 5rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background-color: rgba(243, 244, 246, 0.3);
+      margin-top: 3rem;
+    }
+
+    footer .container {
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--muted-foreground);
+    }
+
+    /* Utilities */
+    .w-full {
+      width: 100%;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-title">
+        <div class="header-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          </svg>
+        </div>
+        <div class="header-text">
+          <h1>Buffers Pro+</h1>
+          <p>Gerenciador de buffers e inventário</p>
+        </div>
+      </div>
+
+      <div class="add-buffer-section">
+        <input type="text" id="newBufferName" placeholder="Nome do novo buffer">
+        <button class="btn-primary" onclick="addBuffer()">
+          <span>+</span>
+          Criar Buffer
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div id="app"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Buffers Pro+ • Todos os dados são salvos localmente no seu navegador</p>
+    </div>
+  </footer>
+
+  <script>
+    const DEFAULT_DATA = {
+      "Buffer 1": {"BA01":2,"PR01":1,"PE01":1,"SP18":1,"SP19":5,"SC02":2,"SP02":2,"RJ02":1,"SP04":2},
+      "Buffer 2": {"SC02":2,"SP02":3,"SP04":2,"RJ02":4,"SP25":2,"SP18":1,"SP20":1,"SP14":1,"SP15":1},
+      "Buffer 3": {"PE01":1,"SP26":2,"SP02":4,"PR01":3,"SP19":1,"SP04":1,"SP18":4,"SP14":1,"SP15":1},
+      "Buffer 4": {"SP15":1,"SP14":1,"SP25":1,"RJ02":2,"SP04":3,"SP19":1,"SP02":3,"SC02":2},
+      "Buffer 5": {"SP18":1,"PE01":1,"BA01":1,"SC02":2,"RJ02":1,"ST11":3,"SP19":2,"SP25":1}
+    };
+
+    let data = JSON.parse(localStorage.getItem("buffers")) || DEFAULT_DATA;
+
+    function save() {
+      localStorage.setItem("buffers", JSON.stringify(data));
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      const bufferNames = Object.keys(data);
+
+      if (bufferNames.length === 0) {
+        app.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              </svg>
+            </div>
+            <h2>Nenhum buffer criado</h2>
+            <p>Crie seu primeiro buffer usando o formulário acima para começar a gerenciar seus itens.</p>
+          </div>
+        `;
+        return;
+      }
+
+      app.innerHTML = `<div class="grid">${bufferNames.map(bufferName => renderBufferCard(bufferName)).join('')}</div>`;
+    }
+
+    function renderBufferCard(bufferName) {
+      const items = data[bufferName];
+      const sortedCodes = Object.keys(items).sort();
+      const highlightedCode = 'SP19';
+
+      let itemsHtml = '';
+      if (sortedCodes.length === 0) {
+        itemsHtml = '<div class="empty-items">Nenhum item adicionado</div>';
+      } else {
+        itemsHtml = sortedCodes.map(code => {
+          const isHighlighted = code === highlightedCode;
+          return `
+            <div class="item ${isHighlighted ? 'highlighted' : ''}">
+              <code class="item-code">${code}</code>
+              <div class="item-controls">
+                <button class="btn-danger btn-sm" onclick="updateQuantity('${bufferName}', '${code}', -1)" title="Diminuir">−</button>
+                <span class="item-quantity">${items[code]}</span>
+                <button class="btn-success btn-sm" onclick="updateQuantity('${bufferName}', '${code}', 1)" title="Aumentar">+</button>
+                <button class="btn-secondary btn-sm" onclick="removeItem('${bufferName}', '${code}')" title="Remover">🗑</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      return `
+        <div class="buffer-card">
+          <div class="buffer-header">
+            <h2>${bufferName}</h2>
+            <button onclick="deleteBuffer('${bufferName}')" title="Deletar buffer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div class="items-list">
+            ${itemsHtml}
+          </div>
+
+          <div class="add-item-section">
+            <div class="add-item-inputs">
+              <input type="text" id="code_${bufferName}" placeholder="Ex: SP02">
+              <input type="number" id="qtd_${bufferName}" placeholder="Qtd" min="1">
+              <button class="btn-primary btn-sm" onclick="addItem('${bufferName}')">+ Adicionar</button>
+            </div>
+          </div>
+
+          <button class="btn-secondary w-full" onclick="resetBuffer('${bufferName}')">Resetar Buffer</button>
+        </div>
+      `;
+    }
+
+    function updateQuantity(bufferName, code, change) {
+      data[bufferName][code] += change;
+      if (data[bufferName][code] < 0) data[bufferName][code] = 0;
+      save();
+      render();
+    }
+
+    function addItem(bufferName) {
+      const code = document.getElementById(`code_${bufferName}`).value.toUpperCase().trim();
+      const qtd = parseInt(document.getElementById(`qtd_${bufferName}`).value) || 0;
+
+      if (!code || qtd <= 0) return;
+
+      if (data[bufferName][code]) {
+        data[bufferName][code] += qtd;
+      } else {
+        data[bufferName][code] = qtd;
+      }
+
+      document.getElementById(`code_${bufferName}`).value = '';
+      document.getElementById(`qtd_${bufferName}`).value = '';
+      save();
+      render();
+    }
+
+    function removeItem(bufferName, code) {
+      delete data[bufferName][code];
+      save();
+      render();
+    }
+
+    function resetBuffer(bufferName) {
+      data[bufferName] = { ...DEFAULT_DATA[bufferName] };
+      save();
+      render();
+    }
+
+    function addBuffer() {
+      const name = document.getElementById("newBufferName").value.trim();
+      if (!name) return;
+
+      data[name] = {};
+      document.getElementById("newBufferName").value = '';
+      save();
+      render();
+    }
+
+    function deleteBuffer(bufferName) {
+      if (confirm(`Tem certeza que deseja deletar o buffer "${bufferName}"?`)) {
+        delete data[bufferName];
+        save();
+        render();
+      }
+    }
+
+    // Inicializar
+    render();
+
+    // Permitir Enter nos inputs
+    document.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        if (e.target.id === 'newBufferName') {
+          addBuffer();
+        } else if (e.target.id.startsWith('code_') || e.target.id.startsWith('qtd_')) {
+          const bufferName = e.target.id.split('_')[1];
+          addItem(bufferName);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
